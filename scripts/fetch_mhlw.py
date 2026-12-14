@@ -45,6 +45,23 @@ def normalize_str(val) -> str:
     return re.sub(r"[\s\u3000]+", " ", str(val)).strip()
 
 
+def extract_url_from_row(row, preferred_col: int = -1) -> str:
+    if preferred_col >= 0 and preferred_col < len(row):
+        val = normalize_str(row[preferred_col])
+        m = re.search(r"https?://[^\s\u3000\"'<>]+", val)
+        if m:
+            return m.group(0)
+    for cell in row:
+        if cell is None:
+            continue
+        s = str(cell)
+        if "http://" in s or "https://" in s:
+            m = re.search(r"https?://[^\s\u3000\"'<>]+", s)
+            if m:
+                return m.group(0)
+    return ""
+
+
 def parse_excel_to_records(xlsx_path: str) -> list:
     wb = openpyxl.load_workbook(xlsx_path, read_only=True, data_only=True)
     best_sheet = max(wb.worksheets, key=lambda ws: ws.max_row or 0)
@@ -80,6 +97,8 @@ def parse_excel_to_records(xlsx_path: str) -> list:
                         col_map["reason"] = col_i
                     elif ("見込み" in cell_val or "解消" in cell_val or "解除" in cell_val) and "expected" not in col_map:
                         col_map["expected"] = col_i
+                    elif ("url" in cell_val or "情報" in cell_val or "案内" in cell_val or "リンク" in cell_val) and "url" not in col_map:
+                        col_map["url"] = col_i
                 break
         else:
             break
@@ -107,19 +126,22 @@ def parse_excel_to_records(xlsx_path: str) -> list:
         expected = (
             normalize_str(row[col_map["expected"]]) if "expected" in col_map and col_map["expected"] < len(row) else ""
         )
+        info_url = extract_url_from_row(row, col_map.get("url", -1))
 
-        records.append(
-            {
-                "y": yj,
-                "g": generic,
-                "c": drug_class,
-                "n": name,
-                "m": maker,
-                "s": status,
-                "r": reason,
-                "e": expected,
-            }
-        )
+        rec = {
+            "y": yj,
+            "g": generic,
+            "c": drug_class,
+            "n": name,
+            "m": maker,
+            "s": status,
+            "r": reason,
+            "e": expected,
+        }
+        if info_url:
+            rec["u"] = info_url
+
+        records.append(rec)
 
     for r in remaining_rows:
         process_row(r)
@@ -157,7 +179,8 @@ def main():
     with open(OUTPUT_JSON_PATH, "w", encoding="utf-8") as f:
         json.dump(payload, f, ensure_ascii=False, separators=(",", ":"))
 
-    print(f"完了: {len(records)}件を {OUTPUT_JSON_PATH} に保存しました。")
+    url_count = sum(1 for r in records if r.get("u"))
+    print(f"完了: {len(records)}件（うちメーカーURL付: {url_count}件）を {OUTPUT_JSON_PATH} に保存しました。")
 
 
 if __name__ == "__main__":
