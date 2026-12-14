@@ -21,22 +21,28 @@ def find_latest_excel_url(index_url: str) -> str:
     soup = BeautifulSoup(res.text, "html.parser")
 
     xlsx_links = []
-    for a in soup.find_all("a", href=True):
+    for idx_pos, a in enumerate(soup.find_all("a", href=True)):
         href = a["href"].strip()
         text = a.get_text(" ", strip=True)
         if ".xlsx" in href.lower():
             full_url = urljoin(index_url, href)
             score = 0
-            if "供給状況" in text or "一覧" in text or "00" in href:
-                score += 10
-            xlsx_links.append((score, full_url, text))
+            if "供給状況" in text or "出荷状況" in text:
+                score += 15
+            if "一覧" in text or "調査" in text:
+                score += 8
+            if "00" in href:
+                score += 5
+            # ページ上部にある最新掲載リンクをわずかに優先
+            score += max(0, 5 - min(idx_pos, 5))
+            xlsx_links.append((score, idx_pos, full_url, text))
 
     if not xlsx_links:
         raise RuntimeError("厚労省ページから .xlsx リンクが見つかりませんでした。")
 
-    xlsx_links.sort(key=lambda x: x[0], reverse=True)
-    print(f"検出されたExcel: {xlsx_links[0][2]} -> {xlsx_links[0][1]}")
-    return xlsx_links[0][1]
+    xlsx_links.sort(key=lambda x: (-x[0], x[1]))
+    print(f"検出されたExcel: {xlsx_links[0][3]} -> {xlsx_links[0][2]}")
+    return xlsx_links[0][2]
 
 
 def normalize_str(val) -> str:
@@ -50,7 +56,16 @@ def parse_excel_to_records(xlsx_path: str) -> list:
     best_sheet = max(wb.worksheets, key=lambda ws: ws.max_row or 0)
     print(f"対象シート: {best_sheet.title} (最大行: {best_sheet.max_row})")
 
-    header_keywords = ["薬価基準収載医薬品コード", "yjコード", "品名", "販売名", "出荷対応", "製造販売業者", "成分名", "一般名"]
+    header_keywords = [
+        "薬価基準収載医薬品コード",
+        "yjコード",
+        "品名",
+        "販売名",
+        "出荷対応",
+        "製造販売業者",
+        "成分名",
+        "一般名",
+    ]
     header_row_idx = None
     col_map = {}
 
@@ -148,6 +163,7 @@ def main():
 
     os.makedirs(os.path.dirname(OUTPUT_JSON_PATH), exist_ok=True)
     payload = {
+        "source": "MHLW",
         "fetchedAt": now_jst,
         "sourceUrl": xlsx_url,
         "count": len(records),
