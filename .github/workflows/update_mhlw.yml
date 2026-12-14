@@ -1,0 +1,41 @@
+name: Update MHLW Drug Supply Data
+
+on:
+  schedule:
+    # 毎日 日本時間 08:15 と 13:15 に自動実行（UTC 23:15 / 04:15）
+    - cron: '15 23 * * *'
+    - cron: '15 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-data:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Fetch and convert MHLW Excel
+        run: python scripts/fetch_mhlw.py
+
+      - name: Commit and push updated JSON
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add docs/mhlw_supply.json
+          if git diff --staged --quiet; then
+            echo "データに変更はありませんでした。"
+          else
+            git commit -m "chore: update MHLW drug supply data"
+            git push
+          fi
