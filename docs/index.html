@@ -151,7 +151,7 @@
                 院内採用薬 供給状況・代替薬管理システム
               </h1>
               <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
-                国内上市品から代替薬自動抽出対応
+                要対応薬のみ国内上市代替薬を自動抽出
               </span>
             </div>
             <p class="text-xs text-slate-500 mt-0.5">
@@ -262,13 +262,13 @@
           <span class="w-6 h-6 rounded-full bg-emerald-700 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">2</span>
           <div class="min-w-0 flex-1">
             <div class="flex items-center justify-between gap-2">
-              <h2 class="text-xs font-bold text-emerald-950">日本上市品から通常出荷の代替薬を自動抽出</h2>
+              <h2 class="text-xs font-bold text-emerald-950">要対応薬のみ国内上市代替薬を自動抽出</h2>
               <button type="button" id="flowStep2Btn" class="text-[11px] font-bold text-indigo-700 hover:underline shrink-0 cursor-pointer">
                 手動読込を開く →
               </button>
             </div>
             <p class="text-[11px] text-slate-600 mt-1 leading-relaxed">
-              起動時に最新の厚労省全医薬品データと自動照合し、<strong>日本で上市されている同成分の「通常出荷」医薬品</strong>を代替薬候補に自動表示します。
+              <strong>限定出荷・供給停止・回収/中止予定</strong>の薬剤に限り、厚労省全データから<strong>国内上市の同成分「通常出荷」品</strong>を代替薬候補に自動抽出します。
             </p>
           </div>
         </div>
@@ -495,7 +495,7 @@
       </h2>
       <p class="text-sm text-slate-600 max-w-2xl mx-auto mt-2 leading-relaxed">
         誤認を防ぐため、初期状態ではダミーデータは一切入っていません。<br class="hidden sm:inline" />
-        <strong>① 自院の採用薬CSV</strong> を取り込むと、サーバーが自動取得している最新の厚労省全医薬品データと照合し、<strong>日本国内で上市されている同成分の「通常出荷」医薬品</strong>を代替薬候補に自動抽出します。
+        <strong>① 自院の採用薬CSV</strong> を取り込むと、サーバーが自動取得している最新の厚労省全医薬品データと照合し、<strong>限定出荷・供給停止などの要対応薬に限り</strong>日本国内で上市されている同成分の「通常出荷」医薬品を代替薬候補に自動抽出します。
       </p>
       <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
         <button
@@ -527,7 +527,7 @@
               <th scope="col" class="py-3.5 px-4 min-w-[220px]">薬品名・一般名</th>
               <th scope="col" class="py-3.5 px-4 min-w-[180px]">供給ステータス（1クリック切替）</th>
               <th scope="col" class="py-3.5 px-4 min-w-[210px]">制限度合い・解消見込み / 備考</th>
-              <th scope="col" class="py-3.5 px-4 min-w-[260px]">代替薬候補（日本上市・同成分通常出荷品）</th>
+              <th scope="col" class="py-3.5 px-4 min-w-[260px]">代替薬候補（要対応薬の日本上市・同成分通常出荷品）</th>
               <th scope="col" class="py-3.5 px-4 min-w-[215px] no-print">Web検索リンク＆操作</th>
             </tr>
           </thead>
@@ -763,7 +763,7 @@
 
         <div>
           <label for="alternativeInput" class="block text-xs font-bold text-slate-700 mb-1">
-            代替薬候補（手動メモ・追記用／厚労省照合時は国内上市同成分通常出荷品が自動表示されます）
+            代替薬候補（手動メモ・追記用／要対応薬は厚労省照合時に国内上市同成分通常出荷品が自動表示されます）
           </label>
           <textarea
             id="alternativeInput"
@@ -922,7 +922,7 @@
           </div>
 
           <div class="md:col-span-4 text-xs text-slate-600 leading-relaxed">
-            ※ 代替薬候補は取り込み後の自動照合で<strong>日本上市の同成分「通常出荷」品</strong>から自動抽出されます。
+            ※ 代替薬候補は取り込み後の自動照合で<strong>要対応薬に限り日本上市の同成分「通常出荷」品</strong>から自動抽出されます。
           </div>
         </div>
 
@@ -1008,7 +1008,7 @@
           </div>
           <div>
             <h2 id="mhlwModalTitle" class="text-base font-bold text-slate-900">ステップ②：厚労省「医療用医薬品供給状況報告」Excel / CSV 手動読込</h2>
-            <p class="text-xs text-slate-600">自動更新が止まった場合や手元の最新 Excel（.xlsx / .xls）を直接読み込んで供給状況・日本上市代替薬を一括更新します</p>
+            <p class="text-xs text-slate-600">自動更新が止まった場合や手元の最新 Excel（.xlsx / .xls）を直接読み込んで供給状況・要対応薬の代替薬を一括更新します</p>
           </div>
         </div>
         <button
@@ -1093,6 +1093,7 @@
               <input
                 type="checkbox"
                 id="mhlwOnlyChangedPreviewCheckbox"
+                checked
                 class="w-4 h-4 rounded border-slate-300 text-indigo-700 focus:ring-indigo-600 cursor-pointer"
               />
               <span class="text-slate-700 font-medium">プレビューには「限定出荷・供給停止」になる品目を優先表示</span>
@@ -1118,7 +1119,7 @@
                   <th class="py-2 px-3 min-w-[165px]">自院採用薬名</th>
                   <th class="py-2 px-3 min-w-[165px]">厚労省リスト品名（メーカー）</th>
                   <th class="py-2 px-3 whitespace-nowrap">更新前 → 更新後</th>
-                  <th class="py-2 px-3 min-w-[190px]">抽出された国内上市代替薬（通常出荷）</th>
+                  <th class="py-2 px-3 min-w-[190px]">抽出された国内上市代替薬（要対応薬のみ）</th>
                 </tr>
               </thead>
               <tbody id="mhlwPreviewBody" class="divide-y divide-slate-100 bg-white">
@@ -1194,7 +1195,7 @@
     /**
      * 院内採用薬 供給状況・代替薬管理システム
      * - 起動時自動更新＋手動Excel照合
-     * - 代替薬候補は「日本国内で上市されている同一成分の通常出荷医薬品」を厚労省全データから自動抽出
+     * - 限定出荷・供給停止・回収/中止予定など「要対応」の薬剤のみに対して、日本上市の同成分通常出荷品を代替薬候補に自動抽出
      */
 
     const STORAGE_KEY = 'hospital_drug_supply_mhlw_v1';
@@ -1357,7 +1358,7 @@
     }
 
     /**
-     * 一般名（成分名）の正規化キー生成（塩・水和物表記や全角半角・空白の揺れを吸収）
+     * 一般名（成分名）の正規化キー生成
      */
     function normalizeGenericKey(genericName) {
       if (!genericName) return '';
@@ -1382,13 +1383,18 @@
     }
 
     /**
-     * 日本国内上市の全医薬品インデックスから「同一成分（およびYJ薬効先頭7桁一致）の通常出荷品」を抽出する
+     * 要対応（通常出荷以外）の薬剤に限り、日本国内上市の全医薬品インデックスから
+     * 「同一成分（およびYJ薬効先頭7桁一致）の通常出荷品」を抽出する
      */
     function buildDomesticAlternativesText(ownDrug, matchedRec, mhlwByGenericNorm, mhlwByYjPrefix7) {
+      const targetStatus = matchedRec ? matchedRec.mappedStatus : ownDrug.status;
+      if (!targetStatus || targetStatus === '通常出荷') {
+        return '';
+      }
+
       const ownNormName = normalizeDrugName(ownDrug.drugName);
       const matchedNormName = matchedRec ? matchedRec.normName : '';
 
-      // 優先1：厚労省データの成分名、なければ院内データの一般名
       const targetGenericRaw = (matchedRec && matchedRec.genericName) || ownDrug.genericName || '';
       const gKey = normalizeGenericKey(targetGenericRaw);
 
@@ -1404,7 +1410,6 @@
         );
       }
 
-      // 成分名でヒットしない場合、YJコード先頭7桁（同一成分・同剤形グループ）で検索
       if (candidates.length === 0) {
         const yj = normalizeYjCode((matchedRec && matchedRec.yjCode) || ownDrug.yjCode);
         if (yj && yj.length >= 7) {
@@ -1422,7 +1427,6 @@
       }
 
       if (candidates.length === 0) {
-        // 同成分の通常出荷品がゼロの場合、同成分の限定出荷品があれば参考表示
         if (gKey && mhlwByGenericNorm.has(gKey)) {
           const limitedPeers = mhlwByGenericNorm.get(gKey).filter(
             (item) =>
@@ -1440,7 +1444,6 @@
         return '';
       }
 
-      // 品名重複を除去して整形（先発品・社名括弧なしを優先して並べ替え）
       const uniqueMap = new Map();
       candidates.forEach((c) => {
         if (!uniqueMap.has(c.drugName)) {
@@ -1463,28 +1466,38 @@
     }
 
     /**
-     * 手動で入力された代替薬メモを保持しつつ、自動抽出部分を最新化する
+     * 手動で入力された代替薬メモを保持しつつ、自動抽出部分を最新化（通常出荷時は自動抽出部分を除去）
      */
     function mergeAutoAndManualAlternative(prevAltText, autoExtractedText) {
       const prev = (prevAltText || '').trim();
-      // 以前の自動生成ブロック（【国内上市...】または【院内同成分】または※同成分の通常出荷品なし）を除去して手動メモを抽出
-      const manualLines = prev
-        .split('\n')
-        .filter(
-          (line) =>
-            !line.startsWith('【国内上市') &&
-            !line.startsWith('【院内同成分】') &&
-            !line.startsWith('※同成分の通常出荷品なし') &&
-            !line.startsWith('【参考：同成分・限定出荷】')
-        )
-        .join('\n')
-        .trim();
+      const lines = prev.split('\n');
+      const manualLines = [];
+      let skipNextAutoListLine = false;
 
-      if (autoExtractedText && manualLines) {
-        return `${autoExtractedText}\n【院内メモ】${manualLines.replace(/^【院内メモ】/, '')}`;
+      for (const line of lines) {
+        if (
+          line.startsWith('【国内上市') ||
+          line.startsWith('【院内同成分】') ||
+          line.startsWith('※同成分の通常出荷品なし') ||
+          line.startsWith('【参考：同成分・限定出荷】')
+        ) {
+          skipNextAutoListLine = line.startsWith('【国内上市');
+          continue;
+        }
+        if (skipNextAutoListLine) {
+          skipNextAutoListLine = false;
+          continue;
+        }
+        manualLines.push(line);
+      }
+
+      const cleanedManual = manualLines.join('\n').trim();
+
+      if (autoExtractedText && cleanedManual) {
+        return `${autoExtractedText}\n【院内メモ】${cleanedManual.replace(/^【院内メモ】/, '')}`;
       }
       if (autoExtractedText) return autoExtractedText;
-      return manualLines;
+      return cleanedManual;
     }
 
     function showToast(message, type = 'info') {
@@ -1908,6 +1921,8 @@
                 ${
                   altText
                     ? `<div class="text-slate-800 whitespace-pre-line max-h-36 overflow-y-auto pr-1">${escapeHtml(altText)}</div>`
+                    : drug.status === '通常出荷'
+                    ? `<span class="text-slate-400">—（通常出荷のため抽出対象外）</span>`
                     : `<span class="text-slate-400 italic">代替薬未抽出（照合後に表示）</span>`
                 }
               </td>
@@ -2521,7 +2536,6 @@
         totalSuccess > 0 ? 'success' : 'warning'
       );
 
-      // 採用薬取り込み後、サーバーの最新厚労省データと自動照合を実行（日本上市代替薬も自動抽出）
       if (totalSuccess > 0) {
         autoSyncMhlwData(false);
       }
@@ -2818,6 +2832,7 @@
           }
         }
 
+        // 要対応（通常出荷以外）の薬剤のみ国内上市代替薬を抽出
         const autoAltText = buildDomesticAlternativesText(ownDrug, matchedRec, mhlwByGenericNorm, mhlwByYjPrefix7);
 
         if (matchedRec) {
@@ -2939,7 +2954,7 @@
                 ${renderStatusBadge(item.nextStatus)}
               </div>
             </td>
-            <td class="py-2 px-3 text-slate-700 whitespace-pre-line">${escapeHtml(item.autoAltText || '—')}</td>
+            <td class="py-2 px-3 text-slate-700 whitespace-pre-line">${escapeHtml(item.autoAltText || (item.nextStatus === '通常出荷' ? '—（対象外）' : '—'))}</td>
           </tr>
         `
         )
@@ -2981,7 +2996,7 @@
       closeMhlwModal();
 
       showToast(
-        `厚労省データ照合完了：${updatedCount.toLocaleString()}件を更新しました（うち要対応：${restrictedCount.toLocaleString()}件・国内上市代替薬も自動抽出）`,
+        `厚労省データ照合完了：${updatedCount.toLocaleString()}件を更新しました（要対応 ${restrictedCount.toLocaleString()}件のみ代替薬抽出）`,
         'success'
       );
     }
@@ -3054,6 +3069,7 @@
 
         const today = getTodayDateString();
         let matchedCount = 0;
+        let restrictedCount = 0;
         let statusChangedList = [];
 
         state.drugs = state.drugs.map((ownDrug) => {
@@ -3076,6 +3092,7 @@
             );
           }
 
+          // 要対応（通常出荷以外）の薬剤のみ代替薬を抽出
           const autoAltText = buildDomesticAlternativesText(ownDrug, matchedRec, mhlwByGenericNorm, mhlwByYjPrefix7);
           const mergedAlt = mergeAutoAndManualAlternative(ownDrug.alternative, autoAltText);
 
@@ -3087,6 +3104,8 @@
           }
 
           matchedCount++;
+          if (matchedRec.mappedStatus !== '通常出荷') restrictedCount++;
+
           let detailParts = [];
           if (matchedRec.mappedStatus === '通常出荷') {
             detailParts.push('制限なし');
@@ -3127,7 +3146,10 @@
               'warning'
             );
           } else if (!silentIfUnchanged) {
-            showToast(`厚労省最新データ（${data.fetchedAt}）と自動照合しました（一致 ${matchedCount}件・国内上市代替薬抽出済）`, 'success');
+            showToast(
+              `厚労省最新データ（${data.fetchedAt}）と自動照合しました（一致 ${matchedCount}件・要対応 ${restrictedCount}件に代替薬抽出）`,
+              'success'
+            );
           }
         }
       } catch (err) {
@@ -3286,11 +3308,17 @@
           if (idx !== -1) {
             state.drugs[idx].status = newStatus;
             state.drugs[idx].lastChecked = getTodayDateString();
-            if (newStatus === '通常出荷' && !state.drugs[idx].restrictionLevel) {
-              state.drugs[idx].restrictionLevel = '制限なし';
+            if (newStatus === '通常出荷') {
+              if (!state.drugs[idx].restrictionLevel) {
+                state.drugs[idx].restrictionLevel = '制限なし';
+              }
+              state.drugs[idx].alternative = mergeAutoAndManualAlternative(state.drugs[idx].alternative, '');
             }
             saveToStorage();
             refreshView();
+            if (newStatus !== '通常出荷') {
+              autoSyncMhlwData(true);
+            }
             showToast(`「${state.drugs[idx].drugName}」を「${newStatus}」に更新しました`, 'info');
           }
           return;
