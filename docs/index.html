@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>院内採用薬 供給状況・代替薬管理システム（厚労省データ自動照合対応）</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- SheetJS (Excel .xlsx / .xls / .csv 読み込み用) -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <!-- Google Fonts（Noto Sans JP / Inter） -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <!-- Lucide アイコン -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans JP"', '"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          boxShadow: {
+            card: '0 1px 3px 0 rgba(15, 23, 42, 0.05), 0 1px 2px -1px rgba(15, 23, 42, 0.04)',
+            modal: '0 20px 25px -5px rgba(15, 23, 42, 0.16), 0 8px 10px -6px rgba(15, 23, 42, 0.08)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #f8fafc;
+      color: #0f172a;
+      font-feature-settings: "palt";
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    @keyframes modalFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px) scale(0.99);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .animate-modal {
+      animation: modalFadeIn 0.16s ease-out forwards;
+    }
+
+    /* 印刷・PDF化用スタイル（横向きA4） */
+    @media print {
+      @page {
+        size: A4 landscape;
+        margin: 10mm;
+      }
+      body {
+        background-color: #ffffff !important;
+        color: #0f172a !important;
+        font-size: 9pt;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only {
+        display: block !important;
+      }
+      main {
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      section,
+      header,
+      footer {
+        box-shadow: none !important;
+        border-color: #cbd5e1 !important;
+      }
+      .overflow-x-auto {
+        overflow: visible !important;
+      }
+      table {
+        width: 100% !important;
+        border-collapse: collapse !important;
+      }
+      th,
+      td {
+        padding: 5px 6px !important;
+        font-size: 8.5pt !important;
+        vertical-align: top !important;
+        border-bottom: 1px solid #e2e8f0 !important;
+      }
+      tr {
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-800 antialiased">
+
+  <!-- トースト通知（alert()代替） -->
+  <div
+    id="toastContainer"
+    class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-md w-full pointer-events-none px-4 sm:px-0 no-print"
+    aria-live="polite"
+  ></div>
+
+  <!-- 印刷時のみ表示される見出し -->
+  <div class="print-only hidden mb-3 pb-2 border-b border-slate-300">
+    <h1 class="text-lg font-bold text-slate-900">院内採用薬 供給状況・代替薬一覧表</h1>
+    <p class="text-xs text-slate-600 mt-0.5">
+      出力日時：<span id="printTimestamp">--</span> ／ 対象件数：<span id="printCount">--</span>件
+    </p>
+  </div>
+
+  <!-- ヘッダー -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 no-print">
+    <div class="max-w-[1520px] mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+      <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
+        <!-- システムタイトル -->
+        <div class="flex items-start sm:items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-blue-700 text-white flex items-center justify-center shrink-0 shadow-sm">
+            <i data-lucide="shield-check" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-lg sm:text-xl font-bold tracking-tight text-slate-900">
+                院内採用薬 供給状況・代替薬管理システム
+              </h1>
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                起動時自動更新＋手動Excel照合対応
+              </span>
+            </div>
+            <p class="text-xs text-slate-500 mt-0.5">
+              自動保存（localStorage） ／ 最終保存: <span id="lastUpdatedText" class="font-medium text-slate-700">--</span>
+              <span id="mhlwLastSyncBadge" class="hidden ml-2 px-2 py-0.5 rounded bg-indigo-50 text-indigo-800 font-medium border border-indigo-200"></span>
+            </p>
+          </div>
+        </div>
+
+        <!-- 主要アクションボタン -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            id="openBulkModalBtn"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-blue-700 hover:bg-blue-800 active:bg-blue-900 text-white shadow-sm transition cursor-pointer"
+          >
+            <i data-lucide="layers-plus" class="w-4 h-4"></i>
+            <span>① 採用薬CSV一括取込</span>
+          </button>
+
+          <button
+            type="button"
+            id="manualAutoSyncBtn"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-700 hover:bg-emerald-800 active:bg-emerald-900 text-white shadow-sm transition cursor-pointer"
+            title="サーバー上の最新厚労省データを今すぐ再取得して自動照合します"
+          >
+            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+            <span>最新自動照合</span>
+          </button>
+
+          <button
+            type="button"
+            id="openMhlwModalBtn"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-700 hover:bg-indigo-800 active:bg-indigo-900 text-white shadow-sm transition cursor-pointer"
+            title="万が一自動取得が止まった場合や手元の最新Excelを直接読み込ませたい時に使います"
+          >
+            <i data-lucide="file-check-2" class="w-4 h-4"></i>
+            <span>② 厚労省ファイル手動読込</span>
+          </button>
+
+          <button
+            type="button"
+            id="openAddModalBtn"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 shadow-sm transition cursor-pointer"
+          >
+            <i data-lucide="plus" class="w-4 h-4 text-blue-700"></i>
+            <span>1件追加</span>
+          </button>
+
+          <button
+            type="button"
+            id="exportCsvBtn"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 transition cursor-pointer"
+            title="現在の登録データをUTF-8（BOM付き）CSVでバックアップ出力します"
+          >
+            <i data-lucide="download" class="w-4 h-4 text-blue-700"></i>
+            <span>CSV出力</span>
+          </button>
+
+          <button
+            type="button"
+            id="printListBtn"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 transition cursor-pointer"
+            title="横向きA4で印刷またはPDF化します"
+          >
+            <i data-lucide="printer" class="w-4 h-4 text-slate-600"></i>
+            <span>印刷</span>
+          </button>
+
+          <button
+            type="button"
+            id="clearAllDataBtn"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white hover:bg-rose-50 text-rose-700 border border-slate-200 hover:border-rose-200 transition cursor-pointer"
+            title="登録済みのデータをすべて削除し、0件
