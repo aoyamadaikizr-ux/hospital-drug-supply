@@ -50,7 +50,7 @@ def parse_excel_to_records(xlsx_path: str) -> list:
     best_sheet = max(wb.worksheets, key=lambda ws: ws.max_row or 0)
     print(f"対象シート: {best_sheet.title} (最大行: {best_sheet.max_row})")
 
-    header_keywords = ["薬価基準収載医薬品コード", "yjコード", "品名", "販売名", "出荷対応", "製造販売業者"]
+    header_keywords = ["薬価基準収載医薬品コード", "yjコード", "品名", "販売名", "出荷対応", "製造販売業者", "成分名", "一般名"]
     header_row_idx = None
     col_map = {}
 
@@ -66,6 +66,10 @@ def parse_excel_to_records(xlsx_path: str) -> list:
                 for col_i, cell_val in enumerate(cleaned):
                     if ("yj" in cell_val or "薬価基準収載医薬品コード" in cell_val) and "yj" not in col_map:
                         col_map["yj"] = col_i
+                    elif ("成分名" in cell_val or "一般名" in cell_val) and "generic" not in col_map:
+                        col_map["generic"] = col_i
+                    elif ("薬効" in cell_val) and "class" not in col_map:
+                        col_map["class"] = col_i
                     elif ("品名" in cell_val or "販売名" in cell_val) and "name" not in col_map:
                         col_map["name"] = col_i
                     elif ("製造販売業者" in cell_val or "メーカー" in cell_val) and "maker" not in col_map:
@@ -83,6 +87,7 @@ def parse_excel_to_records(xlsx_path: str) -> list:
     if header_row_idx is None or "name" not in col_map or "status" not in col_map:
         raise RuntimeError(f"見出し行の解析に失敗しました: {col_map}")
 
+    print(f"検出列マップ: {col_map}")
     remaining_rows = buffer_rows[header_row_idx + 1 :]
     records = []
 
@@ -95,6 +100,8 @@ def parse_excel_to_records(xlsx_path: str) -> list:
             return
 
         yj = normalize_str(row[col_map["yj"]]) if "yj" in col_map and col_map["yj"] < len(row) else ""
+        generic = normalize_str(row[col_map["generic"]]) if "generic" in col_map and col_map["generic"] < len(row) else ""
+        drug_class = normalize_str(row[col_map["class"]]) if "class" in col_map and col_map["class"] < len(row) else ""
         maker = normalize_str(row[col_map["maker"]]) if "maker" in col_map and col_map["maker"] < len(row) else ""
         reason = normalize_str(row[col_map["reason"]]) if "reason" in col_map and col_map["reason"] < len(row) else ""
         expected = (
@@ -104,6 +111,8 @@ def parse_excel_to_records(xlsx_path: str) -> list:
         records.append(
             {
                 "y": yj,
+                "g": generic,
+                "c": drug_class,
                 "n": name,
                 "m": maker,
                 "s": status,
