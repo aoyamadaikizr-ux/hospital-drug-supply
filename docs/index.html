@@ -71,7 +71,6 @@
       animation: modalFadeIn 0.16s ease-out forwards;
     }
 
-    /* 印刷・PDF化用スタイル（横向きA4） */
     @media print {
       @page {
         size: A4 landscape;
@@ -121,14 +120,12 @@
 </head>
 <body class="min-h-screen flex flex-col bg-slate-50 text-slate-800 antialiased">
 
-  <!-- トースト通知（alert()代替） -->
   <div
     id="toastContainer"
     class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-md w-full pointer-events-none px-4 sm:px-0 no-print"
     aria-live="polite"
   ></div>
 
-  <!-- 印刷時のみ表示される見出し -->
   <div class="print-only hidden mb-3 pb-2 border-b border-slate-300">
     <h1 class="text-lg font-bold text-slate-900">院内採用薬 供給状況・代替薬一覧表</h1>
     <p class="text-xs text-slate-600 mt-0.5">
@@ -136,11 +133,9 @@
     </p>
   </div>
 
-  <!-- ヘッダー -->
   <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 no-print">
     <div class="max-w-[1520px] mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
       <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
-        <!-- システムタイトル -->
         <div class="flex items-start sm:items-center gap-3">
           <div class="w-10 h-10 rounded-xl bg-blue-700 text-white flex items-center justify-center shrink-0 shadow-sm">
             <i data-lucide="shield-check" class="w-5 h-5"></i>
@@ -161,7 +156,6 @@
           </div>
         </div>
 
-        <!-- 主要アクションボタン -->
         <div class="flex flex-wrap items-center gap-2">
           <button
             type="button"
@@ -176,7 +170,7 @@
             type="button"
             id="manualAutoSyncBtn"
             class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-700 hover:bg-emerald-800 active:bg-emerald-900 text-white shadow-sm transition cursor-pointer"
-            title="サーバー上の最新厚労省データを今すぐ再取得して自動照合します"
+            title="サーバー上の最新厚労省データ・メール通知を今すぐ再取得して自動照合します"
           >
             <i data-lucide="refresh-cw" class="w-4 h-4"></i>
             <span>最新自動照合</span>
@@ -205,7 +199,6 @@
             type="button"
             id="exportCsvBtn"
             class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 transition cursor-pointer"
-            title="現在の登録データをUTF-8（BOM付き）CSVでバックアップ出力します"
           >
             <i data-lucide="download" class="w-4 h-4 text-blue-700"></i>
             <span>CSV出力</span>
@@ -215,7 +208,6 @@
             type="button"
             id="printListBtn"
             class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 transition cursor-pointer"
-            title="横向きA4で印刷またはPDF化します"
           >
             <i data-lucide="printer" class="w-4 h-4 text-slate-600"></i>
             <span>印刷</span>
@@ -225,7 +217,6 @@
             type="button"
             id="clearAllDataBtn"
             class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white hover:bg-rose-50 text-rose-700 border border-slate-200 hover:border-rose-200 transition cursor-pointer"
-            title="登録済みのデータをすべて削除し、0件（初期状態）に戻します"
           >
             <i data-lucide="trash-2" class="w-4 h-4"></i>
             <span>全削除</span>
@@ -235,13 +226,10 @@
     </div>
   </header>
 
-  <!-- メインコンテンツ -->
   <main class="flex-1 max-w-[1520px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-5">
 
-    <!-- 1. 運用フローガイドバー（ステップ1 → ステップ2 → ステップ3） -->
     <section aria-label="運用フローガイド" class="bg-white rounded-2xl border border-slate-200/90 p-3.5 sm:p-4 shadow-card no-print">
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
-        <!-- ステップ1 -->
         <div class="flex items-start gap-3 p-3 rounded-xl bg-blue-50/70 border border-blue-100">
           <span class="w-6 h-6 rounded-full bg-blue-700 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">1</span>
           <div class="min-w-0 flex-1">
@@ -257,7 +245,6 @@
           </div>
         </div>
 
-        <!-- ステップ2 -->
         <div class="flex items-start gap-3 p-3 rounded-xl bg-emerald-50/70 border border-emerald-100">
           <span class="w-6 h-6 rounded-full bg-emerald-700 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">2</span>
           <div class="min-w-0 flex-1">
@@ -273,12 +260,11 @@
           </div>
         </div>
 
-        <!-- ステップ3 -->
         <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200/80">
           <span class="w-6 h-6 rounded-full bg-slate-700 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">3</span>
           <div class="min-w-0 flex-1">
             <div class="flex items-center justify-between gap-2">
-              <h2 class="text-xs font-bold text-slate-900">日々のWeb検索＆ワンクリック更新</h2>
+              <h2 class="text-xs font-bold text-slate-900">メール通知＆Web検索で最新化</h2>
               <a
                 href="https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/kenkou_iryou/iryou/kouhatu-iyaku/04_00003.html"
                 target="_blank"
@@ -290,14 +276,13 @@
               </a>
             </div>
             <p class="text-[11px] text-slate-600 mt-1 leading-relaxed">
-              各行のWeb検索リンク（供給状況・DSJP/日薬連・PMDA）で詳細確認後、「通常・限定・停止」を1クリック更新できます。
+              転送メール（<code>mail_alerts.json</code>）の解除・制限情報やWeb検索リンクを確認し、ワンクリックでも更新できます。
             </p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 2. 上部サマリーカード（5種・クリックで絞り込み連動） -->
     <section aria-label="供給状況サマリー" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5 no-print">
       <button
         type="button"
@@ -390,7 +375,6 @@
       </button>
     </section>
 
-    <!-- 3. 検索・フィルターバー -->
     <section aria-label="検索・絞り込み" class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-card no-print">
       <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5 items-end">
         <div class="md:col-span-5">
@@ -482,7 +466,6 @@
       </div>
     </section>
 
-    <!-- 4. 0件スタート時のウェルカムガイドカード -->
     <section
       id="welcomeEmptyCard"
       class="hidden bg-white rounded-2xl border-2 border-dashed border-blue-200 p-8 sm:p-12 text-center shadow-card no-print"
@@ -495,7 +478,7 @@
       </h2>
       <p class="text-sm text-slate-600 max-w-2xl mx-auto mt-2 leading-relaxed">
         誤認を防ぐため、初期状態ではダミーデータは一切入っていません。<br class="hidden sm:inline" />
-        <strong>① 自院の採用薬CSV</strong> を取り込むと、サーバーが自動取得している最新の厚労省全医薬品データと照合し、<strong>限定出荷・供給停止などの要対応薬に限り</strong>日本国内で上市されている同成分の「通常出荷」医薬品を代替薬候補に自動抽出します。
+        <strong>① 自院の採用薬CSV</strong> を取り込むと、サーバーが自動取得している最新の厚労省全医薬品データや転送メール通知と照合します。
       </p>
       <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
         <button
@@ -517,7 +500,6 @@
       </div>
     </section>
 
-    <!-- 5. メイン一覧テーブル -->
     <section id="tableSection" aria-label="採用薬供給状況一覧" class="hidden bg-white rounded-2xl border border-slate-200/90 shadow-card overflow-hidden">
       <div class="overflow-x-auto">
         <table class="min-w-full divide-y divide-slate-200 text-left">
@@ -536,7 +518,6 @@
         </table>
       </div>
 
-      <!-- 絞り込み結果0件の時の表示 -->
       <div id="filterEmptyState" class="hidden py-14 px-6 text-center">
         <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
           <i data-lucide="search-x" class="w-6 h-6"></i>
@@ -555,7 +536,6 @@
         </div>
       </div>
 
-      <!-- ページネーションバー -->
       <div
         id="paginationBar"
         class="hidden px-4 py-3 border-t border-slate-100 bg-slate-50/70 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 no-print"
@@ -582,7 +562,6 @@
     </section>
   </main>
 
-  <!-- フッター -->
   <footer class="border-t border-slate-200 bg-white mt-auto">
     <div class="max-w-[1520px] mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-slate-500">
       <div>
@@ -594,7 +573,7 @@
     </div>
   </footer>
 
-  <!-- 6. 新規1件追加／個別編集モーダル -->
+  <!-- 個別追加／編集モーダル -->
   <div
     id="drugModal"
     class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-[2px] p-3 sm:p-6 overflow-y-auto no-print"
@@ -816,7 +795,7 @@
     </div>
   </div>
 
-  <!-- 7. ステップ①：自院採用薬の一括取り込みモーダル -->
+  <!-- ステップ① 一括取込モーダル -->
   <div
     id="bulkModal"
     class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-[2px] p-3 sm:p-6 overflow-y-auto no-print"
@@ -992,7 +971,7 @@
     </div>
   </div>
 
-  <!-- 8. ステップ②：厚労省「医療用医薬品供給状況報告」Excel / CSV 一括自動照合モーダル（万が一用の手動読込） -->
+  <!-- ステップ② 厚労省手動読込モーダル -->
   <div
     id="mhlwModal"
     class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-[2px] p-3 sm:p-6 overflow-y-auto no-print"
@@ -1155,7 +1134,7 @@
     </div>
   </div>
 
-  <!-- 9. 確認ダイアログモーダル -->
+  <!-- 確認ダイアログモーダル -->
   <div
     id="confirmModal"
     class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-[2px] p-4 no-print"
@@ -1192,12 +1171,6 @@
   </div>
 
   <script>
-    /**
-     * 院内採用薬 供給状況・代替薬管理システム
-     * - 起動時自動更新＋手動Excel照合
-     * - 限定出荷・供給停止・回収/中止予定など「要対応」の薬剤のみに対して、日本上市の同成分通常出荷品を代替薬候補に自動抽出
-     */
-
     const STORAGE_KEY = 'hospital_drug_supply_mhlw_v1';
     const META_KEY = 'hospital_drug_supply_mhlw_v1_meta';
     const ALLOWED_STATUSES = ['通常出荷', '限定出荷', '供給停止', '回収・中止予定'];
@@ -1261,7 +1234,6 @@
       exportCsvBtn: document.getElementById('exportCsvBtn'),
       printListBtn: document.getElementById('printListBtn'),
       clearAllDataBtn: document.getElementById('clearAllDataBtn'),
-      // 個別編集モーダル
       drugModal: document.getElementById('drugModal'),
       modalTitle: document.getElementById('modalTitle'),
       closeModalBtn: document.getElementById('closeModalBtn'),
@@ -1280,7 +1252,6 @@
       alternativeInput: document.getElementById('alternativeInput'),
       memoInput: document.getElementById('memoInput'),
       deleteDrugBtn: document.getElementById('deleteDrugBtn'),
-      // ステップ① 一括取込モーダル
       bulkModal: document.getElementById('bulkModal'),
       closeBulkModalBtn: document.getElementById('closeBulkModalBtn'),
       cancelBulkModalBtn: document.getElementById('cancelBulkModalBtn'),
@@ -1296,7 +1267,6 @@
       previewHeaderDetectedText: document.getElementById('previewHeaderDetectedText'),
       bulkPreviewBody: document.getElementById('bulkPreviewBody'),
       executeBulkImportBtn: document.getElementById('executeBulkImportBtn'),
-      // ステップ② 厚労省照合モーダル
       mhlwModal: document.getElementById('mhlwModal'),
       closeMhlwModalBtn: document.getElementById('closeMhlwModalBtn'),
       cancelMhlwModalBtn: document.getElementById('cancelMhlwModalBtn'),
@@ -1310,7 +1280,6 @@
       mhlwOwnCountText: document.getElementById('mhlwOwnCountText'),
       mhlwPreviewBody: document.getElementById('mhlwPreviewBody'),
       executeMhlwUpdateBtn: document.getElementById('executeMhlwUpdateBtn'),
-      // 確認モーダル
       confirmModal: document.getElementById('confirmModal'),
       confirmTitle: document.getElementById('confirmTitle'),
       confirmMessage: document.getElementById('confirmMessage'),
@@ -1357,9 +1326,6 @@
       return s.toLowerCase().trim();
     }
 
-    /**
-     * 一般名（成分名）の正規化キー生成
-     */
     function normalizeGenericKey(genericName) {
       if (!genericName) return '';
       let s = String(genericName);
@@ -1382,10 +1348,6 @@
         .trim();
     }
 
-    /**
-     * 要対応（通常出荷以外）の薬剤に限り、日本国内上市の全医薬品インデックスから
-     * 「同一成分（およびYJ薬効先頭7桁一致）の通常出荷品」を抽出する
-     */
     function buildDomesticAlternativesText(ownDrug, matchedRec, mhlwByGenericNorm, mhlwByYjPrefix7) {
       const targetStatus = matchedRec ? matchedRec.mappedStatus : ownDrug.status;
       if (!targetStatus || targetStatus === '通常出荷') {
@@ -1465,9 +1427,6 @@
       return `${labelTitle}\n${shownNames.join('、')}${suffix}`;
     }
 
-    /**
-     * 手動で入力された代替薬メモを保持しつつ、自動抽出部分を最新化（通常出荷時は自動抽出部分を除去）
-     */
     function mergeAutoAndManualAlternative(prevAltText, autoExtractedText) {
       const prev = (prevAltText || '').trim();
       const lines = prev.split('\n');
@@ -1935,7 +1894,6 @@
                       target="_blank"
                       rel="noopener noreferrer"
                       class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 transition"
-                      title="Googleで「薬品名 出荷調整 OR 限定出荷 OR 供給停止」を検索"
                     >
                       <i data-lucide="external-link" class="w-3 h-3"></i>
                       <span>供給状況検索</span>
@@ -1945,7 +1903,6 @@
                       target="_blank"
                       rel="noopener noreferrer"
                       class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 transition"
-                      title="DSJP・日薬連の供給状況情報を検索"
                     >
                       <span>DSJP・日薬連</span>
                     </a>
@@ -1954,7 +1911,6 @@
                       target="_blank"
                       rel="noopener noreferrer"
                       class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 transition"
-                      title="PMDA医療用医薬品情報を検索"
                     >
                       <span>PMDA</span>
                     </a>
@@ -1974,7 +1930,6 @@
                       data-delete-id="${escapeHtml(drug.id)}"
                       class="delete-row-btn inline-flex items-center justify-center p-1.5 rounded-lg text-slate-400 hover:text-rose-700 hover:bg-rose-50 border border-transparent hover:border-rose-200 transition cursor-pointer"
                       title="削除"
-                      aria-label="${escapeHtml(drug.drugName)}を削除"
                     >
                       <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                     </button>
@@ -2193,10 +2148,6 @@
 
       return rows;
     }
-
-    /* =========================================================================
-     * ステップ①：自院採用薬の一括取り込み
-     * ========================================================================= */
 
     function openBulkModal() {
       state.bulkPreviewItems = [];
@@ -2537,13 +2488,9 @@
       );
 
       if (totalSuccess > 0) {
-        autoSyncMhlwData(false);
+        autoSyncMhlwData(false).then(() => applyMailAlerts(true));
       }
     }
-
-    /* =========================================================================
-     * ステップ②（手動フォールバック）：厚労省「医療用医薬品供給状況報告」Excel / CSV 一括自動照合
-     * ========================================================================= */
 
     function openMhlwModal() {
       if (state.drugs.length === 0) {
@@ -2832,7 +2779,6 @@
           }
         }
 
-        // 要対応（通常出荷以外）の薬剤のみ国内上市代替薬を抽出
         const autoAltText = buildDomesticAlternativesText(ownDrug, matchedRec, mhlwByGenericNorm, mhlwByYjPrefix7);
 
         if (matchedRec) {
@@ -3001,9 +2947,6 @@
       );
     }
 
-    /* =========================================================================
-     * アプリ起動時・フォアグラウンド復帰時の自動照合（GitHub Pages上の mhlw_supply.json を取得）
-     * ========================================================================= */
     async function autoSyncMhlwData(silentIfUnchanged = false) {
       try {
         const res = await fetch(`./mhlw_supply.json?t=${Date.now()}`, { cache: 'no-store' });
@@ -3092,7 +3035,6 @@
             );
           }
 
-          // 要対応（通常出荷以外）の薬剤のみ代替薬を抽出
           const autoAltText = buildDomesticAlternativesText(ownDrug, matchedRec, mhlwByGenericNorm, mhlwByYjPrefix7);
           const mergedAlt = mergeAutoAndManualAlternative(ownDrug.alternative, autoAltText);
 
@@ -3154,6 +3096,96 @@
         }
       } catch (err) {
         console.warn('自動照合スキップ（オフラインまたはJSON未配置）:', err);
+      }
+    }
+
+    async function applyMailAlerts(silent = false) {
+      if (state.drugs.length === 0) return;
+
+      try {
+        const res = await fetch(`./mail_alerts.json?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) return;
+
+        const data = await res.json();
+        const alertItems = Array.isArray(data.items) ? data.items : [];
+        if (alertItems.length === 0) return;
+
+        const sortedAlerts = [...alertItems].sort((a, b) =>
+          String(a.receivedAt || '').localeCompare(String(b.receivedAt || ''))
+        );
+
+        let updatedDrugs = 0;
+        let releasedList = [];
+        let restrictedList = [];
+
+        state.drugs = state.drugs.map((drug) => {
+          const ownNorm = normalizeDrugName(drug.drugName);
+          const ownBase = extractBaseNormalizedName(ownNorm);
+          const ownGeneric = normalizeGenericKey(drug.genericName);
+          const ownYj = normalizeYjCode(drug.yjCode);
+
+          const keys = [ownNorm, ownBase, ownGeneric, ownYj].filter((k) => k && k.length >= 4);
+          if (keys.length === 0) return drug;
+
+          let matchedAlert = null;
+          for (const alert of sortedAlerts) {
+            const rawText = [alert.subject || '', ...(alert.snippets || [])].join(' ');
+            const normText = normalizeDrugName(rawText);
+            if (!normText) continue;
+
+            if (keys.some((k) => normText.includes(k))) {
+              matchedAlert = alert;
+            }
+          }
+
+          if (!matchedAlert) return drug;
+
+          const dateLabel = (matchedAlert.receivedAt || '').slice(0, 10) || getTodayDateString();
+          const shortSubj = (matchedAlert.subject || '').replace(/^(FW:|Fwd:|Re:)\s*/gi, '').trim();
+
+          if (matchedAlert.status === '通常出荷（解除）') {
+            if (drug.status !== '通常出荷') {
+              releasedList.push(drug.drugName);
+            }
+            updatedDrugs++;
+            return {
+              ...drug,
+              status: '通常出荷',
+              restrictionLevel: `制限なし（メール解除反映: ${matchedAlert.receivedAt}）`,
+              alternative: mergeAutoAndManualAlternative(drug.alternative, ''),
+              lastChecked: dateLabel,
+            };
+          }
+
+          if (ALLOWED_STATUSES.includes(matchedAlert.status)) {
+            if (drug.status !== matchedAlert.status) {
+              restrictedList.push(`${drug.drugName}（${matchedAlert.status}）`);
+            }
+            updatedDrugs++;
+            return {
+              ...drug,
+              status: matchedAlert.status,
+              restrictionLevel: `【メール通知 ${matchedAlert.receivedAt}】${matchedAlert.status}${shortSubj ? '／' + shortSubj : ''}`,
+              lastChecked: dateLabel,
+            };
+          }
+
+          return drug;
+        });
+
+        if (updatedDrugs > 0) {
+          saveToStorage();
+          refreshView();
+          if (!silent) {
+            if (releasedList.length > 0) {
+              showToast(`【メール解除反映】${releasedList.length}件を通常出荷へ戻しました: ${releasedList.slice(0, 3).join('、')}`, 'success');
+            } else if (restrictedList.length > 0) {
+              showToast(`【メール通知反映】${restrictedList.length}件を更新: ${restrictedList.slice(0, 3).join('、')}`, 'warning');
+            }
+          }
+        }
+      } catch (err) {
+        console.warn('mail_alerts.json 読み込みスキップ:', err);
       }
     }
 
@@ -3336,16 +3368,16 @@
         }
       });
 
-      els.manualAutoSyncBtn.addEventListener('click', () => {
+      els.manualAutoSyncBtn.addEventListener('click', async () => {
         if (state.drugs.length === 0) {
           showToast('先に「① 採用薬CSV一括取込」から自院の採用薬を取り込んでください', 'warning');
           openBulkModal();
           return;
         }
-        autoSyncMhlwData(false);
+        await autoSyncMhlwData(false);
+        await applyMailAlerts(false);
       });
 
-      // ステップ① 一括取込モーダル
       els.openBulkModalBtn.addEventListener('click', openBulkModal);
       els.flowStep1Btn.addEventListener('click', openBulkModal);
       els.welcomeBulkBtn.addEventListener('click', openBulkModal);
@@ -3368,7 +3400,6 @@
         confirmClearAllData();
       });
 
-      // ステップ② 厚労省手動読込モーダル
       els.openMhlwModalBtn.addEventListener('click', openMhlwModal);
       els.flowStep2Btn.addEventListener('click', openMhlwModal);
       els.closeMhlwModalBtn.addEventListener('click', closeMhlwModal);
@@ -3400,7 +3431,6 @@
       els.mhlwOnlyChangedPreviewCheckbox.addEventListener('change', renderMhlwPreviewTable);
       els.executeMhlwUpdateBtn.addEventListener('click', executeMhlwUpdate);
 
-      // 個別追加／編集モーダル
       els.openAddModalBtn.addEventListener('click', () => openDrugModal(null));
       els.welcomeSingleBtn.addEventListener('click', () => openDrugModal(null));
       els.closeModalBtn.addEventListener('click', closeDrugModal);
@@ -3414,7 +3444,6 @@
         if (id) confirmDeleteDrug(id, true);
       });
 
-      // CSV出力・印刷・全削除
       els.exportCsvBtn.addEventListener('click', handleExportCsv);
 
       els.printListBtn.addEventListener('click', () => {
@@ -3429,7 +3458,6 @@
 
       els.clearAllDataBtn.addEventListener('click', confirmClearAllData);
 
-      // 確認モーダル
       els.confirmCancelBtn.addEventListener('click', closeConfirmModal);
       els.confirmModal.addEventListener('click', (e) => {
         if (e.target === els.confirmModal) closeConfirmModal();
@@ -3450,19 +3478,19 @@
       });
     }
 
-    // 初期化（アプリ起動時に自動照合を実行）
-    window.addEventListener('DOMContentLoaded', () => {
+    window.addEventListener('DOMContentLoaded', async () => {
       lucide.createIcons();
       loadFromStorage();
       bindEvents();
       refreshView();
-      autoSyncMhlwData(false);
+      await autoSyncMhlwData(false);
+      await applyMailAlerts(false);
     });
 
-    // アプリをバックグラウンドから再表示した時も自動チェック
-    document.addEventListener('visibilitychange', () => {
+    document.addEventListener('visibilitychange', async () => {
       if (document.visibilityState === 'visible') {
-        autoSyncMhlwData(true);
+        await autoSyncMhlwData(true);
+        await applyMailAlerts(true);
       }
     });
   </script>
