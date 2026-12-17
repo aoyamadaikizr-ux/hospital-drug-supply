@@ -3105,6 +3105,89 @@
       }
     }
 
+    function extractPackUnit_(text) {
+  if (!text) return [];
+  const s = String(text)
+    .replace(/[！-～]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0))
+    .replace(/㎎/g, 'mg')
+    .replace(/㎍/g, 'ug')
+    .replace(/㎖/g, 'ml')
+    .replace(/ｇ/g, 'g')
+    .replace(/\s+/g, '');
+
+  const units = new Set();
+  if (/ptp/i.test(s)) units.add('PTP');
+  if (/バラ/.test(s)) units.add('バラ');
+  if (/原末/.test(s)) units.add('原末');
+  if (/バイアル/.test(s)) units.add('バイアル');
+  if (/アンプル/.test(s)) units.add('アンプル');
+  if (/シリンジ/.test(s)) units.add('シリンジ');
+  if (/バッグ/.test(s)) units.add('バッグ');
+
+  const qtyMatches = s.match(/(\d+(?:\.\d+)?)(kg|g|ml|l|錠|カプセル|包|本|枚|瓶|袋|箱)/gi) || [];
+  for (const m of qtyMatches) {
+    units.add(m.toLowerCase());
+  }
+
+  return [...units];
+}
+
+function checkPackCompatibility_(rowText, alertText) {
+  const rowUnits = extractPackUnit_(rowText);
+  const alertUnits = extractPackUnit_(alertText);
+
+  if (alertUnits.length > 0) {
+    if (rowUnits.length > 0) {
+      return alertUnits.some((u) => rowUnits.includes(u)) ? 'exact' : 'mismatch';
+    }
+    return 'mismatch';
+  }
+
+  return 'mismatch';
+}
+function extractPackUnit_(text) {
+      if (!text) return [];
+      const s = String(text)
+        .replace(/[！-～]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0))
+        .replace(/㎎/g, 'mg')
+        .replace(/㎍/g, 'ug')
+        .replace(/㎖/g, 'ml')
+        .replace(/ｇ/g, 'g')
+        .replace(/\s+/g, '');
+
+      const units = new Set();
+      if (/ptp/i.test(s)) units.add('PTP');
+      if (/バラ/.test(s)) units.add('バラ');
+      if (/原末/.test(s)) units.add('原末');
+      if (/バイアル/.test(s)) units.add('バイアル');
+      if (/アンプル/.test(s)) units.add('アンプル');
+      if (/シリンジ/.test(s)) units.add('シリンジ');
+      if (/バッグ/.test(s)) units.add('バッグ');
+
+      // 100g / 500g / 1kg / 100ml / 500ml / 100錠 など
+      const qtyMatches = s.match(/(\d+(?:\.\d+)?)(kg|g|ml|l|錠|カプセル|包|本|枚|瓶|袋|箱)/gi) || [];
+      for (const m of qtyMatches) {
+        units.add(m.toLowerCase());
+      }
+      return [...units];
+    }
+
+    function checkPackCompatibility_(rowText, alertText) {
+      const rowUnits = extractPackUnit_(rowText);
+      const alertUnits = extractPackUnit_(alertText);
+
+      // メール側に明確な包装単位（PTP / バラ / 100g / 500g 等）がある場合
+      if (alertUnits.length > 0) {
+        if (rowUnits.length > 0) {
+          return alertUnits.some((u) => rowUnits.includes(u)) ? 'exact' : 'mismatch';
+        }
+        return 'mismatch';
+      }
+
+      // メール側に包装単位の記載がない場合（包装特定不能）
+      return 'unspecified';
+    }
+
     async function applyMailAlerts(silent = false) {
       if (state.drugs.length === 0) return;
 
@@ -3127,27 +3210,50 @@
         state.drugs = state.drugs.map((drug) => {
           const ownNorm = normalizeDrugName(drug.drugName);
           const ownBase = extractBaseNormalizedName(ownNorm);
-          const ownGeneric = normalizeGenericKey(drug.genericName);
           const ownYj = normalizeYjCode(drug.yjCode);
 
-          const keys = [ownNorm, ownBase, ownGeneric, ownYj].filter((k) => k && k.length >= 4);
+          // ★ 一般名(ownGeneric)は外し、薬品名・規格・YJコードのみで厳密に照合する
+          const keys = [ownNorm, ownYj].filter((k) => k && k.length >= 4);
+          if (keys.length === 0 && ownBase && ownBase.length >= 4) {
+            keys.push(ownBase);
+          }
           if (keys.length === 0) return drug;
 
+          // 採用薬側の包装判定用テキスト（薬品名＋備考欄にPTP/バラ/100g/500gが入ることが多いため連結）
+          const rowPackText = [drug.drugName || '', drug.memo || '', drug.restrictionLevel || ''].join(' ');
+
           let matchedAlert = null;
+          let matchedPackResult = 'mismatch';
+
           for (const alert of sortedAlerts) {
             const rawText = [alert.subject || '', ...(alert.snippets || [])].join(' ');
             const normText = normalizeDrugName(rawText);
-            if (!normText) continue;
+            if (!normText || normText.length < 6) continue;
 
-            if (keys.some((k) => normText.includes(k))) {
-              matchedAlert = alert;
-            }
+            // 薬品名・YJコードがメール文に含まれているか
+            const isNameHit = keys.some((k) => normText.includes(k));
+            if (!isNameHit) continue;
+
+            // 包装単位の整合チェック（PTP / バラ / 100g / 500g など）
+            const packResult = checkPackCompatibility_(rowPackText, rawText);
+            if (packResult === 'mismatch') continue;
+
+            matchedAlert = alert;
+            matchedPackResult = packResult;
           }
 
           if (!matchedAlert) return drug;
 
           const dateLabel = (matchedAlert.receivedAt || '').slice(0, 10) || getTodayDateString();
           const shortSubj = (matchedAlert.subject || '').replace(/^(FW:|Fwd:|Re:)\s*/gi, '').trim();
+
+          // 包装単位がメールに書かれていない場合は、ステータスを上書きせず「要確認」の注記だけ残す
+          if (matchedPackResult === 'unspecified') {
+            return {
+              ...drug,
+              restrictionLevel: `【メール要確認（包装未記載）${matchedAlert.receivedAt}】${matchedAlert.status}${shortSubj ? '／' + shortSubj : ''}`,
+            };
+          }
 
           if (matchedAlert.status === '通常出荷（解除）') {
             if (drug.status !== '通常出荷') {
