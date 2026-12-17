@@ -1314,17 +1314,23 @@
     }
 
     function normalizeDrugName(name) {
-      if (!name) return '';
-      let s = String(name);
-      s = s.replace(/[！-～]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0));
-      s = s.replace(/[\s\u3000]+/g, '');
-      s = s
-        .replace(/[「『【〔［（(]/g, '(')
-        .replace(/[」』】〕］）)]/g, ')')
-        .replace(/[‐‑‒–—―ー−]/g, '-')
-        .replace(/[．・]/g, '.');
-      return s.toLowerCase().trim();
-    }
+  if (!name) return '';
+  let s = String(name);
+  s = s.replace(/[！-～]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0));
+  s = s
+    .replace(/㎎/g, 'mg')
+    .replace(/㎍/g, 'ug')
+    .replace(/㎖/g, 'ml')
+    .replace(/ｇ/g, 'g')
+    .replace(/[®™©]/g, '');
+  s = s.replace(/[\s\u3000]+/g, '');
+  s = s
+    .replace(/[「『【〔［（(]/g, '(')
+    .replace(/[」』】〕］）)]/g, ')')
+    .replace(/[‐‑‒–—―ー−]/g, '-')
+    .replace(/[．・]/g, '.');
+  return s.toLowerCase().trim();
+}
 
     function normalizeGenericKey(genericName) {
       if (!genericName) return '';
