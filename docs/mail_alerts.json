@@ -1,7 +1,17 @@
 {
-  "updatedAt": "2026-12-15 18:12",
-  "count": 2,
+  "updatedAt": "2026-12-17 16:15",
+  "count": 3,
   "items": [
+    {
+      "id": "1a282b5459463a98",
+      "receivedAt": "2026-12-17 15:34",
+      "subject": "FW:",
+      "status": "供給停止",
+      "pdfFiles": [],
+      "snippets": [
+        "アセトアミノフェン錠２００㎎「マイルイシ」供給停止"
+      ]
+    },
     {
       "id": "1a278e14ebf4cd73",
       "receivedAt": "2026-12-15 17:45",
